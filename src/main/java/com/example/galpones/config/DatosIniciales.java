@@ -2,9 +2,13 @@ package com.example.galpones.config;
 
 import com.example.galpones.model.Galpon;
 import com.example.galpones.model.Medicion;
+import com.example.galpones.model.Rol;
+import com.example.galpones.model.Usuario;
 import com.example.galpones.repository.GalponRepository;
 import com.example.galpones.repository.MedicionRepository;
+import com.example.galpones.repository.UsuarioRepository;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -21,11 +25,17 @@ public class DatosIniciales implements CommandLineRunner {
 
     private final GalponRepository galponRepositorio;
     private final MedicionRepository medicionRepositorio;
+    private final UsuarioRepository usuarioRepositorio;
+    private final PasswordEncoder codificador;
 
     public DatosIniciales(GalponRepository galponRepositorio,
-                          MedicionRepository medicionRepositorio) {
+                          MedicionRepository medicionRepositorio,
+                          UsuarioRepository usuarioRepositorio,
+                          PasswordEncoder codificador) {
         this.galponRepositorio = galponRepositorio;
         this.medicionRepositorio = medicionRepositorio;
+        this.usuarioRepositorio = usuarioRepositorio;
+        this.codificador = codificador;
     }
 
     @Override
@@ -36,6 +46,23 @@ public class DatosIniciales implements CommandLineRunner {
         if (medicionRepositorio.count() == 0) {
             cargarMediciones();
         }
+        if (usuarioRepositorio.count() == 0) {
+            cargarUsuarios();
+        }
+    }
+
+    // Un usuario de ejemplo por cada rol (contraseñas solo para la demostración)
+    private void cargarUsuarios() {
+        usuarioRepositorio.saveAll(List.of(
+                nuevoUsuario("Felipe Garrido", "admin@galpones.cl", "Admin123", Rol.ADMINISTRADOR),
+                nuevoUsuario("Sofía Supervisora", "supervisor@galpones.cl", "Super123", Rol.SUPERVISOR),
+                nuevoUsuario("Omar Operario", "operario@galpones.cl", "Opera123", Rol.OPERARIO),
+                nuevoUsuario("Vera Veterinaria", "vet@galpones.cl", "Vet12345", Rol.VETERINARIO)
+        ));
+    }
+
+    private Usuario nuevoUsuario(String nombre, String email, String contrasena, Rol rol) {
+        return new Usuario(nombre, email, codificador.encode(contrasena), rol);
     }
 
     private void cargarGalpones() {
